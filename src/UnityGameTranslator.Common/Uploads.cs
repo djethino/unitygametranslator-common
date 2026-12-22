@@ -247,6 +247,26 @@ namespace UnityGameTranslator.Common
         public static bool DecidedInTheGame(UploadAct act) =>
             act == UploadAct.Contribute || act == UploadAct.Fork;
 
+        /// <summary>The title of the question <see cref="NothingTranslated"/> asks.</summary>
+        public const string NothingTranslatedTitle = "Nothing translated yet";
+
+        /// <summary>
+        /// The question asked before a file with no translated line is sent (captured lines, lines
+        /// kept as they are, or both — <see cref="Quality.IsCaptureOnly"/>), or null when it holds
+        /// a translation. A question, never a refusal: its author may have a reason. Every product
+        /// that sends a translation asks it, so the words live here.
+        /// </summary>
+        public static string? NothingTranslated(int human, int validated, int skipped, int ai, int captured)
+        {
+            if (!Quality.IsCaptureOnly(human, validated, skipped, ai, captured)) return null;
+
+            return "This file contains no translation: "
+                   + Composition.Amount(captured + skipped, "line", "lines")
+                   + " of the game's own text.\n\n"
+                   + "Published as it is, anyone downloading it gets the original text back.\n\n"
+                   + "Publish anyway?";
+        }
+
         /// <summary>
         /// Why the act cannot be taken right now, or null when it can.
         ///

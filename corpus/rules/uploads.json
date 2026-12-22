@@ -10,6 +10,7 @@
     "format_wall": { "in": { "act": "UploadAct", "file_format": "int, the format of what the file contains", "checked": "bool: the server was asked", "keeps_format": "int or absent: what the server said it keeps (absent: the format 1)" }, "out": "{fact, way_out}, or null when the act is a fork, the server was not asked, or it keeps the file's format" },
     "game_wall": { "in": { "act": "UploadAct", "on_a_branch": "bool", "confirmed_game": "{source, id, name} confirmed on this machine, or absent", "game": "{id, name, steam_id?, igdb_id?, rawg_id?} the lineage's game on the site, or absent" }, "out": "{fact, way_out} when a contribution waits for Switch game (its lineage moved to another game); null otherwise" },
     "decided_in_the_game": { "in": { "act": "UploadAct" }, "out": "bool: taken in the game and nowhere else" },
+    "nothing_translated": { "in": { "human": "int", "validated": "int", "skipped": "int", "ai": "int", "captured": "int" }, "out": "the question asked before a file with no translated line is sent — null when it holds one" },
     "closed_reason": { "in": { "act": "UploadAct", "lines": "int", "untouched_copy": "bool", "online": "bool, true when absent", "signed_in": "bool, true when absent", "in_sync": "bool", "server_moved": "bool: the published copy moved since this machine synced and nothing here did" }, "out": "why the act cannot be taken now — null when it can" },
     "button": { "in": "the fact sheets of standing/from (lines, local_changes, metadata_dirty, last_synced, content_hash, fork_still_the_copy, exists, is_owner, role, site_id, server_hash, uploader, main_username, accepts_branches, main_missing, main_abandoned, branch_frozen, signed_in, online)", "out": "{act, verb, hint, hint_is_translatable, mention, closed, wall, enabled} — when a wall turned the act into a fork, hint carries the way out alone if the author's own status card states the fact, the whole wall otherwise; wall is the whole for a screen with no card" }
   },
@@ -31,6 +32,14 @@
     { "id": "uploads/verb/update", "op": "verb", "in": { "act": "Update" }, "out": "Update", "why": "same" },
     { "id": "uploads/verb/contribute", "op": "verb", "in": { "act": "Contribute" }, "out": "Contribute", "why": "same" },
     { "id": "uploads/verb/fork", "op": "verb", "in": { "act": "Fork" }, "out": "Fork", "why": "same" },
+
+    { "id": "uploads/nothing_translated/captures-alone-ask-first", "op": "nothing_translated", "in": { "captured": 1286 },
+      "out": "This file contains no translation: 1,286 lines of the game's own text.\n\nPublished as it is, anyone downloading it gets the original text back.\n\nPublish anyway?",
+      "why": "a question, never a refusal: its author may have a reason" },
+    { "id": "uploads/nothing_translated/kept-lines-alone-ask-too", "op": "nothing_translated", "in": { "skipped": 196, "captured": 4 },
+      "out": "This file contains no translation: 200 lines of the game's own text.\n\nPublished as it is, anyone downloading it gets the original text back.\n\nPublish anyway?",
+      "why": "a kept line is a decision, not a translation: the game reads the same" },
+    { "id": "uploads/nothing_translated/one-translated-line-asks-nothing", "op": "nothing_translated", "in": { "skipped": 196, "ai": 1 }, "out": null, "why": "it is a translation" },
 
     { "id": "uploads/wall/solo-work-names-who-and-the-way-on", "op": "wall", "in": { "publication": "NotYours", "owner": "djeitinho", "accepts_branches": false },
       "out": "@djeitinho works alone on this one and does not take contributions. Fork keeps your lines as your own version.",
