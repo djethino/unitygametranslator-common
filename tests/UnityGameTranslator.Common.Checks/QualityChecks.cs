@@ -40,11 +40,15 @@ namespace UnityGameTranslator.Common.Checks
             check(Comp(10, 0, 0, 0, 0) == 1.0, "nothing pending is complete", "no captures waiting");
             check(Comp(0, 0, 0, 0, 0) == null, "an empty file is not 0% complete", "it is nothing at all");
 
-            // Capture-only: met text, settled none of it.
+            // Capture-only: met text, translated none of it.
             check(Quality.IsCaptureOnly(0, 0, 0, 0, 12), "text met and nothing done is capture-only",
                 "the game's own words handed back, not a translation in progress");
-            check(!Quality.IsCaptureOnly(0, 0, 1, 0, 12), "one kept line is already a decision",
-                "somebody looked at it");
+            check(Quality.IsCaptureOnly(0, 0, 196, 0, 0), "a file of kept lines alone translates nothing either",
+                "the game's own text handed back, whoever decided it");
+            check(Quality.IsCaptureOnly(0, 0, 1, 0, 12), "nor does a mix of kept and captured lines",
+                "a kept line is a decision, not a translation");
+            check(!Quality.IsCaptureOnly(1, 0, 196, 0, 0), "one translated line is enough to leave that state",
+                "the way back is writing a line");
             check(!Quality.IsCaptureOnly(0, 0, 0, 0, 0), "and an empty file is not capture-only",
                 "nothing was captured either");
 

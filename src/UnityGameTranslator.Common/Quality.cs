@@ -81,14 +81,15 @@ namespace UnityGameTranslator.Common
         }
 
         /// <summary>
-        /// A file that has met text in game and settled none of it.
+        /// A file that has met text in game and translated none of it: every line is captured and
+        /// waiting, or kept as it is. Both hand the game's own text back to whoever downloads it.
         ///
         /// Not "a translation at zero": no translation was attempted. That distinction is what
         /// somebody needs before downloading — one is work in progress, the other is the game's
         /// own text handed back unchanged.
         /// </summary>
         public static bool IsCaptureOnly(int human, int validated, int skipped, int ai, int captured) =>
-            human + validated + skipped + ai == 0 && captured > 0;
+            human + validated + ai == 0 && captured + skipped > 0;
 
         /// <summary>
         /// Where a translation stands. Null when there is nothing to say — nothing translated, or
