@@ -23,10 +23,12 @@ Usage:
 """
 
 import argparse
+import atexit
 import hashlib
 import io
 import lzma
 import os
+import shutil
 import struct
 import sys
 import tempfile
@@ -42,6 +44,7 @@ TYPE_LETTERS = "abcfpx"   # UnityVersion type byte: alpha, beta, china, final, p
 
 def fetch():
     folder = tempfile.mkdtemp(prefix="ugt-tpk-")
+    atexit.register(shutil.rmtree, folder)   # every build checks the tables: each would leave one behind
     archive = os.path.join(folder, "lzma_file.zip")
     urllib.request.urlretrieve(SOURCE_URL, archive)
     with zipfile.ZipFile(archive) as z:

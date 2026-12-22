@@ -12,6 +12,7 @@ Classes taken: TextAsset (49), MonoBehaviour (114) and MonoScript (115) - the on
 game's texts asks for - and Transform (4) and RectTransform (224), which give the scene tree. Another class is added to CLASSES when a step of the chain names it as read.
 
 Usage:
+    python generate-object-layouts.py                         # fetch the latest type_tree tpk, regenerate
     python generate-object-layouts.py --tpk lzma.tpk          # from a tpk on disk
     python generate-object-layouts.py --tpk lzma.tpk --check  # exit 1 when the table is not this tpk's
 """
@@ -95,11 +96,12 @@ def render(tpk, sha):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--tpk", required=True)
+    p.add_argument("--tpk")
     p.add_argument("--check", action="store_true")
     a = p.parse_args()
-    sha = hashlib.sha256(open(a.tpk, "rb").read()).hexdigest()
-    text = render(a.tpk, sha)
+    tpk = a.tpk or fonts.fetch()
+    sha = hashlib.sha256(open(tpk, "rb").read()).hexdigest()
+    text = render(tpk, sha)
     current = open(TARGET, "rb").read().decode("utf-8") if os.path.exists(TARGET) else None
     if a.check:
         if current != text:
@@ -111,7 +113,7 @@ def main():
     os.makedirs(os.path.dirname(TARGET), exist_ok=True)
     with open(TARGET, "wb") as f:
         f.write(text.encode("utf-8"))
-    print(f"written from {a.tpk} ({sha})" + ("" if current != text else " - unchanged"))
+    print(f"written from {tpk} ({sha})" + ("" if current != text else " - unchanged"))
 
 
 if __name__ == "__main__":

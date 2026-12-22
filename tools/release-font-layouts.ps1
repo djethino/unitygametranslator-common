@@ -21,12 +21,12 @@ switch ($code) {
         exit 0
     }
     4 {
-        Write-Host "  Newer Unity versions are known, with no new Font layout. Take them: python common/tools/generate-font-layouts.py, then commit common." -ForegroundColor Yellow
+        Write-Host "  Newer Unity versions are known, with no new Font layout. Take them: python common/tools/generate-font-layouts.py and generate-object-layouts.py, then commit common." -ForegroundColor Yellow
         exit 0
     }
     default {
-        Write-Host "  A Font layout changed in a newer Unity. Run: python common/tools/generate-font-layouts.py" -ForegroundColor Red
-        Write-Host "  then read the diff of FontLayouts.Tables.g.cs, run the common checks, and commit common before releasing." -ForegroundColor Yellow
+        Write-Host "  A Font layout changed in a newer Unity. Run: python common/tools/generate-font-layouts.py and generate-object-layouts.py (one source for both)" -ForegroundColor Red
+        Write-Host "  then read the diff of both .Tables.g.cs, run the common checks, and commit common before releasing." -ForegroundColor Yellow
         exit 1
     }
 }
