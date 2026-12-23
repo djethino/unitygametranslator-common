@@ -28,6 +28,7 @@ spec/
   <artefact>/cases.json    the documents, and the verdicts
   api-v1/openapi.json      OpenAPI 3.1 of the site's API: routes, bodies, headers, closed words
   api-v1/cases.json        contract cases: a setup, a request, the response — replayed and read
+  api-v1/benchmark-suites.json  the tests of AI models a client may publish: their cases by version, held by the site and by UGT Manager
   sse-events/sse-events.json  the four streams: wire format, channels, stored replays, events and their data
   sse-events/cases.json    what the site publishes, what a parser yields from the wire, what a reader derives
   config/schema.json       config.json: every key, its default, who writes it (x-writer), the migrations

@@ -44,6 +44,7 @@
     { "name": "catalogue", "description": "Public: what is published, for anyone." },
     { "name": "lineage", "description": "Where the caller stands in a lineage: their own row, the Main, what waits. Needs an account." },
     { "name": "publish", "description": "Sending a file, describing it, voting. Needs an account." },
+    { "name": "benchmark", "description": "Results of the tests of AI models, published by the people who ran them. Needs an account." },
     { "name": "account", "description": "Signing in (device flow), the token, notifications." },
     { "name": "edit-session", "description": "The live editor: anonymous by design, authorised by the 64-character mod key alone." },
     { "name": "merge-preview", "description": "A comparison arbitrated in the browser, published or handed back to the game." }
@@ -236,6 +237,24 @@
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "description": "`message: \"You cannot vote on this translation\"`.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorBody" } } } },
           "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "429": { "$ref": "#/components/responses/TooMany" }
+        }
+      }
+    },
+    "/benchmarks": {
+      "post": {
+        "tags": ["benchmark"],
+        "operationId": "publishBenchmark",
+        "summary": "Publish the result of one complete test of an AI model.",
+        "description": "Sent only after the person has read what is sent and agreed. One result per account, model(s), test, version, languages and hardware: publishing the same again replaces it (`replaced: true`). `cases` must be exactly those of the version in `benchmark-suites.json`: a stopped test, or a version this site does not know, is refused (422) with a sentence to show.",
+        "security": [{ "bearer": [] }],
+        "x-throttle": "10/min per token",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BenchmarkBody" } } } },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BenchmarkResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Banned" },
           "422": { "$ref": "#/components/responses/ValidationFailed" },
           "429": { "$ref": "#/components/responses/TooMany" }
         }
@@ -1128,6 +1147,69 @@
               "resources_url_own": { "type": ["string", "null"] }
             }
           }
+        }
+      },
+      "BenchmarkBody": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["test", "suite_version", "source_language", "target_language", "models", "server", "runs_on", "manager_version", "cases"],
+        "properties": {
+          "test": { "type": "string", "enum": ["translation", "smart"], "description": "`translation`: a line as the mod asks it while a game runs. `smart`: the questions of a Smart pass." },
+          "suite_version": { "type": "integer", "minimum": 1 },
+          "source_language": { "$ref": "#/components/schemas/LanguageName" },
+          "target_language": { "$ref": "#/components/schemas/LanguageName" },
+          "models": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/components/schemas/BenchmarkModel" }, "description": "Two for a Smart pair: the pair is what was tested, and it is one result." },
+          "server": { "type": "string", "maxLength": 60, "description": "The program that ran the model, never its address." },
+          "server_version": { "type": ["string", "null"], "maxLength": 40 },
+          "runs_on": { "type": "string", "enum": ["this_machine", "own_network", "online"], "description": "The hardware fields are sent for `this_machine` only." },
+          "graphics_card": { "type": ["string", "null"], "maxLength": 120 },
+          "graphics_memory_gb": { "type": ["integer", "null"], "minimum": 1 },
+          "processor": { "type": ["string", "null"], "maxLength": 120 },
+          "memory_gb": { "type": ["integer", "null"], "minimum": 1 },
+          "manager_version": { "type": "string", "maxLength": 40 },
+          "show_name": { "type": "boolean", "description": "Whether the page names the account beside the result. Absent = no." },
+          "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/BenchmarkCase" } }
+        }
+      },
+      "BenchmarkModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "name", "reasoning"],
+        "properties": {
+          "role": { "type": "string", "enum": ["translation", "general", "decision"] },
+          "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "weights": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the weights: two names of one model are one model. Absent when the server does not say it." },
+          "family": { "type": ["string", "null"], "maxLength": 60 },
+          "parameters": { "type": ["string", "null"], "maxLength": 40 },
+          "quantization": { "type": ["string", "null"], "maxLength": 40 },
+          "reasoning": { "type": "string", "maxLength": 20, "description": "The level asked for; `none` when off." },
+          "memory_gb": { "type": ["number", "null"], "minimum": 0, "description": "What it takes once loaded." },
+          "on_card_share": { "type": ["number", "null"], "minimum": 0, "description": "The part of it on the graphics card, 0 to 1." },
+          "context": { "type": ["integer", "null"], "minimum": 1 }
+        }
+      },
+      "BenchmarkCase": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role", "accepted", "requests", "seconds", "answer"],
+        "properties": {
+          "id": { "type": "string", "maxLength": 60 },
+          "role": { "type": "string", "enum": ["translation", "general", "decision"], "description": "Which of `models` answered." },
+          "passed": { "type": ["boolean", "null"], "description": "Absent for a case nobody judges." },
+          "accepted": { "type": "boolean" },
+          "requests": { "type": "integer", "minimum": 0 },
+          "seconds": { "type": "number", "minimum": 0 },
+          "answer": { "type": "string", "maxLength": 20000 }
+        }
+      },
+      "BenchmarkResponse": {
+        "type": "object",
+        "required": ["id", "replaced", "score", "url"],
+        "properties": {
+          "id": { "type": "integer" },
+          "replaced": { "type": "boolean", "description": "This account had already published the same test on the same hardware." },
+          "score": { "type": "integer", "minimum": 0, "description": "Out of 100, computed by the site from the cases that count." },
+          "url": { "type": "string", "description": "The page, on this test and these languages." }
         }
       },
       "VoteResponse": {

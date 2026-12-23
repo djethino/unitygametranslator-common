@@ -1,0 +1,41 @@
+{
+  "$comment": "The tests of AI models whose results are published (POST /benchmarks), one entry per version: the cases a complete result holds. The site refuses a result whose cases are not exactly these, and computes the score from the ones that count; the Manager's BenchmarkChecks holds its suite to this file. A version is never edited once a Manager has shipped it: a test added, removed or judged differently is a new version, and the site is deployed with it BEFORE that Manager. `counts: false` = shown to a person or an option of the mod, never part of the score; `optional` = left out when the source language has no such thing (no capitals); `roles` = what the models of a result may be, all of one list.",
+  "translation": {
+    "roles": [["translation"]],
+    "versions": {
+      "1": [
+        {"id": "plain-line", "level": "easy", "counts": true},
+        {"id": "no-punctuation", "level": "easy", "counts": true},
+        {"id": "single-word", "level": "medium", "counts": true},
+        {"id": "shouted-label", "level": "medium", "counts": true, "optional": true},
+        {"id": "technical-terms", "level": "medium", "counts": true},
+        {"id": "shortcut", "level": "medium", "counts": true},
+        {"id": "one-placeholder", "level": "hard", "counts": true},
+        {"id": "two-placeholders", "level": "hard", "counts": true},
+        {"id": "injected-name", "level": "hard", "counts": true},
+        {"id": "markers-only", "level": "hard", "counts": true},
+        {"id": "blank-line", "level": "hard", "counts": true},
+        {"id": "trailing-break", "level": "hard", "counts": true},
+        {"id": "markup-span", "level": "hard", "counts": true},
+        {"id": "coloured-title", "level": "hard", "counts": true},
+        {"id": "coloured-label", "level": "hard", "counts": true},
+        {"id": "speaker-label", "level": "hard", "counts": true},
+        {"id": "mid-sentence-span", "level": "hard", "counts": true},
+        {"id": "two-spans", "level": "hard", "counts": true},
+        {"id": "nested-span", "level": "hard", "counts": true},
+        {"id": "inline-icon", "level": "hard", "counts": true},
+        {"id": "number-in-span", "level": "hard", "counts": true},
+        {"id": "span-across-break", "level": "hard", "counts": true},
+        {"id": "paragraph", "level": "stress", "counts": true},
+        {"id": "markers-in-row", "level": "stress", "counts": true},
+        {"id": "paragraph-full", "level": "stress", "counts": true},
+        {"id": "tone", "counts": false},
+        {"id": "length", "counts": false},
+        {"id": "invented-game", "counts": false},
+        {"id": "invented-game-described", "counts": false},
+        {"id": "refuse-language", "counts": false},
+        {"id": "refuse-invented", "counts": false}
+      ]
+    }
+  }
+}
