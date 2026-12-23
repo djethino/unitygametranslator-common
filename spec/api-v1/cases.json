@@ -1271,6 +1271,20 @@
       "why": "`holder` is a closed word: game or manager; it decides what a human is shown, so an invented one is refused rather than filed as the mod"
     },
     {
+      "id": "api-v1/benchmarks/a-model-nobody-tested",
+      "setup": "lineage",
+      "request": { "method": "GET", "path": "/benchmarks?test=smart&suite_version=1&weights=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+      "response": { "status": 200, "body": { "results": [] } },
+      "why": "Reading needs no account, and nothing published is an answer, not an error"
+    },
+    {
+      "id": "api-v1/benchmarks/a-model-is-named",
+      "setup": "lineage",
+      "request": { "method": "GET", "path": "/benchmarks?test=smart&suite_version=1" },
+      "response": { "status": 422, "body": { "message": { "$is": "string" }, "errors": { "name": [ { "$is": "string" } ] } } },
+      "why": "Without a model there is nothing to answer about: the page is where all of them are"
+    },
+    {
       "id": "api-v1/benchmarks/publishing-a-complete-test",
       "setup": "lineage",
       "request": { "method": "POST", "path": "/benchmarks", "as": "bob", "body": {

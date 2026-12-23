@@ -44,7 +44,7 @@
     { "name": "catalogue", "description": "Public: what is published, for anyone." },
     { "name": "lineage", "description": "Where the caller stands in a lineage: their own row, the Main, what waits. Needs an account." },
     { "name": "publish", "description": "Sending a file, describing it, voting. Needs an account." },
-    { "name": "benchmark", "description": "Results of the tests of AI models, published by the people who ran them. Needs an account." },
+    { "name": "benchmark", "description": "Results of the tests of AI models, published by the people who ran them. Reading needs no account, publishing does." },
     { "name": "account", "description": "Signing in (device flow), the token, notifications." },
     { "name": "edit-session", "description": "The live editor: anonymous by design, authorised by the 64-character mod key alone." },
     { "name": "merge-preview", "description": "A comparison arbitrated in the browser, published or handed back to the game." }
@@ -243,6 +243,25 @@
       }
     },
     "/benchmarks": {
+      "get": {
+        "tags": ["benchmark"],
+        "operationId": "benchmarksOfModel",
+        "summary": "The published results of one AI model, best first (50 at most).",
+        "description": "One entry per setup the model was tested in: its reasoning level, and the decision model beside it. `weights` finds a model under any name; `name` is for a server that does not say the weights. A model nobody tested gives an empty list.",
+        "security": [],
+        "x-throttle": "60/min per IP",
+        "parameters": [
+          { "name": "test", "in": "query", "required": true, "schema": { "type": "string", "enum": ["translation", "smart"] } },
+          { "name": "suite_version", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 1 }, "description": "Two versions are never compared: a client asks for its own." },
+          { "name": "weights", "in": "query", "schema": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "description": "SHA-256 of the weights." },
+          { "name": "name", "in": "query", "schema": { "type": "string", "maxLength": 160 }, "description": "Read, and required, without `weights` only." }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BenchmarksResponse" } } } },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "429": { "$ref": "#/components/responses/TooMany" }
+        }
+      },
       "post": {
         "tags": ["benchmark"],
         "operationId": "publishBenchmark",
@@ -1208,6 +1227,32 @@
           "requests": { "type": "integer", "minimum": 0 },
           "seconds": { "type": "number", "minimum": 0 },
           "answer": { "type": "string", "maxLength": 20000 }
+        }
+      },
+      "BenchmarksResponse": {
+        "type": "object",
+        "required": ["results"],
+        "properties": {
+          "results": { "type": "array", "maxItems": 50, "items": {
+            "type": "object",
+            "required": ["models", "score", "first_try", "text_kept", "tests"],
+            "properties": {
+              "models": { "type": "array", "minItems": 1, "maxItems": 2, "items": {
+                "type": "object",
+                "required": ["role", "name", "weights", "reasoning"],
+                "properties": {
+                  "role": { "type": "string", "enum": ["translation", "general", "decision"] },
+                  "name": { "type": "string" },
+                  "weights": { "type": ["string", "null"] },
+                  "reasoning": { "type": "string", "description": "The level asked for, as it was published." }
+                }
+              } },
+              "score": { "type": "integer", "minimum": 0, "description": "Out of 100, averaged as on the page." },
+              "first_try": { "type": "integer", "minimum": 0 },
+              "text_kept": { "type": ["integer", "null"], "minimum": 0 },
+              "tests": { "type": "integer", "minimum": 1, "description": "How many results the averages are made of." }
+            }
+          } }
         }
       },
       "BenchmarkResponse": {
