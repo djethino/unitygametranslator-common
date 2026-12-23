@@ -1,7 +1,7 @@
 {
   "title": "UnityGameTranslator server-sent events",
   "version": "1",
-  "description": "What travels on the four streams the relay (website/sse-server/server.js) serves, and how the site feeds them. The site never writes a stream itself: it PUBLISHES a message on a Redis channel (App\\Services\\SsePublisher) and, for answers a client may miss, STORES the same message under a key; the relay subscribes, replays what was stored, and writes the wire. A client reads the wire with a plain SSE parser (the mod's Engine/SseStream) and hands each event's `data` to a reader (Engine/ApiReaders). Held by: check-spec.py (the cases against these schemas), tests/Unit/SsePublisherContractTest.php (the site publishes exactly these messages), Core.Checks/SseEventsChecks (the mod parses these frames and derives these values).",
+  "description": "What travels on the five streams the relay (website/sse-server/server.js) serves, and how the site feeds them. The site never writes a stream itself: it PUBLISHES a message on a Redis channel (App\\Services\\SsePublisher) and, for answers a client may miss, STORES the same message under a key; the relay subscribes, replays what was stored, and writes the wire. A client reads the wire with a plain SSE parser (the mod's Engine/SseStream) and hands each event's `data` to a reader (Engine/ApiReaders). Held by: check-spec.py (the cases against these schemas), tests/Unit/SsePublisherContractTest.php (the site publishes exactly these messages), Core.Checks/SseEventsChecks (the mod parses these frames and derives these values).",
   "x-relay-note": "The relay has no test runner of its own: it is one file without exports, and cutting it up is a decision for another day. Its wire format is therefore described here from a reading of server.js (2026-09-11) and proved from the OTHER end — the frames the mod's parser is held to are written in exactly that format.",
   "base": {
     "url": "https://unitygametranslator.asymptomatikgames.com:3000 (production) — compiled into the mod as SseBaseUrl; config.json's sse_base_url overrides it. The relay listens on 127.0.0.1:3000 behind the site's reverse proxy.",
@@ -14,7 +14,7 @@
     "event": "`id: <n>\\nevent: <name>\\ndata: <one-line JSON>\\n\\n` — `n` counts from 1 per CONNECTION (it restarts on every reconnect; nothing is replayed by id, see `replay`). `data` is one line: the payload is serialised without newlines.",
     "heartbeat": "`: heartbeat\\n\\n` every 15 s (HEARTBEAT_INTERVAL_MS) on every stream; a comment line the parser drops. A client that hears nothing for 60 s treats the stream as gone (SseStream.HeartbeatTimeoutMs) and reconnects.",
     "last_event_id": "The client sends `Last-Event-ID` on a reconnect (SseClient) and the relay IGNORES it: what a client may have missed is replayed from the stored message, not by id. The header is harmless and kept for a relay that might one day use it.",
-    "refusal": "A stream refused before it opens answers an HTTP error status with the same content type and one frame: `event: error\\ndata: {\"error\": \"<sentence>\"}\\n\\n`, then closes. 400 (bad request), 401 (sync: no or invalid token), 404 (device or merge: a code the site never issued — see `expected`), 429 (too many attempts or streams from this address), 502 (the site did not answer the relay), 503 (the relay is at capacity).",
+    "refusal": "A stream refused before it opens answers an HTTP error status with the same content type and one frame: `event: error\\ndata: {\"error\": \"<sentence>\"}\\n\\n`, then closes. 400 (bad request), 401 (sync: no or invalid token), 404 (device, merge or choice: a code the site never issued — see `expected`), 429 (too many attempts or streams from this address), 502 (the site did not answer the relay), 503 (the relay is at capacity).",
     "client": {
       "accept": "`Accept: text/event-stream`",
       "authorization": "`Authorization: Bearer ugt_…` on the sync stream ONLY. The device, merge and edit streams are authorised by the code, token or key in their path.",
@@ -24,9 +24,10 @@
     }
   },
   "expected": {
-    "description": "A device code or a merge token must have been ANNOUNCED by the site before a stream may open on it: SsePublisher::expected writes `sse:<kind>:<code>:pending` for the code's lifetime, and the marker `sse:expected` (never expiring) says this site announces. The relay demands the announcement only while the marker exists — so the two deploy in any order — and also accepts a code whose `:result` is already stored.",
+    "description": "A device code, a merge token or a choice must have been ANNOUNCED by the site before a stream may open on it: SsePublisher::expected writes `sse:<kind>:<code>:pending` for the code's lifetime, and the marker `sse:expected` (never expiring) says this site announces. The relay demands the announcement only while the marker exists — so the two deploy in any order — and also accepts a code whose `:result` is already stored.",
     "device_ttl_s": 900,
-    "merge_ttl_s": 900
+    "merge_ttl_s": 900,
+    "choice_ttl_s": 3600
   },
   "streams": {
     "device": {
@@ -43,6 +44,20 @@
         "error": { "description": "The relay could not subscribe (`{error: \"Internal error\"}`).", "data": { "$ref": "#/components/schemas/ErrorData" }, "closes": true }
       },
       "reader": { "authorized": "device_authorized", "expired": "stream_error", "error": "stream_error" }
+    },
+    "choice": {
+      "path": "GET /benchmarks/choices/{choice}/stream",
+      "path_pattern": "^/benchmarks/choices/([A-Za-z0-9]{64})/stream$",
+      "auth": "the choice in the path (POST /benchmarks/choices answered it). It is also in the address of the page: what it carries is the number of a public result.",
+      "channel": "sse:choice:{choice}",
+      "stored": null,
+      "timeout_s": 3600,
+      "lifetime": "ONE event, then the relay closes the stream. The page tells the person when nobody was listening, and leaves the choice open: a client that lost its connection opens the stream again.",
+      "events": {
+        "chosen": { "description": "The person clicked `Use` on a result. The client reads its setup (`GET /benchmarks/{id}`) and fills its screen in, applying nothing.", "data": { "$ref": "#/components/schemas/Chosen" }, "closes": true },
+        "expired": { "description": "The hour ran out, from the relay's own timer.", "data": { "$ref": "#/components/schemas/ErrorData" }, "closes": true },
+        "error": { "description": "The relay could not subscribe.", "data": { "$ref": "#/components/schemas/ErrorData" }, "closes": true }
+      }
     },
     "sync": {
       "path": "GET /sync/stream?uuid={uuid}&hash={file_hash}&lineage=0",
@@ -111,6 +126,11 @@
           "token_type": { "type": "string", "const": "Bearer" },
           "user": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } }
         }
+      },
+      "Chosen": {
+        "type": "object",
+        "required": ["result"],
+        "properties": { "result": { "type": "integer", "minimum": 1, "description": "The number of the published result." } }
       },
       "ErrorData": {
         "type": "object",

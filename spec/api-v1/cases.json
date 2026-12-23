@@ -1379,6 +1379,28 @@
         {"id": "no-punctuation", "model": 0, "points": [{"kind": "format", "won": 1, "of": 1}], "accepted": true, "requests": 1, "seconds": 0.5, "answer": "Réponse"} ] } },
       "response": { "status": 401, "body": { "error": "Unauthorized" } },
       "why": "one vote per account in every average"
+    },
+    {
+      "id": "api-v1/benchmarks/a-result-nobody-published",
+      "setup": "lineage",
+      "request": { "method": "GET", "path": "/benchmarks/999999" },
+      "response": { "status": 404 },
+      "why": "Its author may have deleted it between the page and the click"
+    },
+    {
+      "id": "api-v1/benchmarks/choosing-a-setup-on-the-page",
+      "setup": "lineage",
+      "request": { "method": "POST", "path": "/benchmarks/choices", "body": { "test": "smart", "game_name": "Sample Game", "source_language": "English", "target_language": "French", "graphics_memory_gb": 12 } },
+      "response": { "status": 200, "body": { "choice": { "$is": "session_key" }, "url": { "$is": "url" }, "expires_in": 3600 } },
+      "why": "Reading results needs no account, so taking one does not either; the answer comes on the stream of `choice`"
+    },
+    {
+      "id": "api-v1/benchmarks/a-choice-is-of-one-test",
+      "setup": "lineage",
+      "request_valid": false,
+      "request": { "method": "POST", "path": "/benchmarks/choices", "body": { "test": "images" } },
+      "response": { "status": 422, "body": { "message": { "$is": "string" }, "errors": { "test": [ { "$is": "string" } ] } } },
+      "why": "A setup of UGT Mod fills in none of Smart's settings: the page must know which results to show"
     }
   ]
 }

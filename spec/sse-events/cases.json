@@ -38,6 +38,16 @@
       "why": "a stream may only open on a code this site issued; the never-expiring marker is what lets the relay and the site deploy in any order"
     },
     {
+      "id": "sse-events/publish/setup-chosen",
+      "kind": "publish",
+      "publisher": "setupChosen",
+      "args": [ "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", 42 ],
+      "channel": "sse:choice:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "message": { "event": "chosen", "data": { "result": 42 } },
+      "stored": null,
+      "why": "not stored: the page says whether somebody was listening, so what nobody heard must not arrive later"
+    },
+    {
       "id": "sse-events/publish/translation-updated",
       "kind": "publish",
       "publisher": "translationUpdated",

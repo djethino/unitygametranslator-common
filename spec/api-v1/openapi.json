@@ -279,6 +279,38 @@
         }
       }
     },
+    "/benchmarks/{id}": {
+      "get": {
+        "tags": ["benchmark"],
+        "operationId": "benchmarkSetup",
+        "summary": "The setup of one published result, to be taken as it is.",
+        "description": "What `chosen` names on the stream of a choice. Nothing of the person who published it, and nothing of their computer.",
+        "security": [],
+        "x-throttle": "60/min per IP",
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } } ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BenchmarkSetupResponse" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooMany" }
+        }
+      }
+    },
+    "/benchmarks/choices": {
+      "post": {
+        "tags": ["benchmark"],
+        "operationId": "startBenchmarkChoice",
+        "summary": "Let somebody choose a setup on the results page, and get it back.",
+        "description": "`Compare models`: the client opens the SSE stream `{sse}/benchmarks/choices/{choice}/stream` (see `spec/sse-events`), then `url` in the browser. The page names where the setup goes and offers `Use` on each result; `Use` sends the number of that result on the stream, and `GET /benchmarks/{id}` gives its setup. Only the screen that asked knows what to fill in: neither the address of an AI server nor a key is ever sent. Asked only when the person opens the page, and never by a client told to stay offline.",
+        "security": [],
+        "x-throttle": "10/min per IP",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BenchmarkChoiceBody" } } } },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BenchmarkChoiceResponse" } } } },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "429": { "$ref": "#/components/responses/TooMany" }
+        }
+      }
+    },
     "/games": {
       "get": {
         "tags": ["catalogue"],
@@ -1292,6 +1324,58 @@
               "tests": { "type": "integer", "minimum": 1, "description": "How many results the averages are made of." }
             }
           } }
+        }
+      },
+      "BenchmarkChoiceBody": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["test"],
+        "properties": {
+          "test": { "type": "string", "enum": ["translation", "smart"] },
+          "game_name": { "type": ["string", "null"], "maxLength": 120, "description": "The game whose settings are filled in. Absent: Mod defaults, or Smart defaults." },
+          "source_language": { "type": ["string", "null"], "maxLength": 60, "description": "The page opens on these languages when results exist for them." },
+          "target_language": { "type": ["string", "null"], "maxLength": 60 },
+          "graphics_memory_gb": { "type": ["integer", "null"], "minimum": 1, "maximum": 9999 }
+        }
+      },
+      "BenchmarkChoiceResponse": {
+        "type": "object",
+        "required": ["choice", "url", "expires_in"],
+        "properties": {
+          "choice": { "type": "string", "pattern": "^[A-Za-z0-9]{64}$", "description": "Names the stream the answer arrives on." },
+          "url": { "type": "string", "description": "The results page, for this choice." },
+          "expires_in": { "type": "integer", "const": 3600, "description": "Seconds." }
+        }
+      },
+      "BenchmarkSetupResponse": {
+        "type": "object",
+        "required": ["id", "test", "suite_version", "models", "actions", "tuning", "server", "runs_on"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "test": { "type": "string", "enum": ["translation", "smart"] },
+          "suite_version": { "type": "integer", "minimum": 1 },
+          "models": { "type": "array", "minItems": 1, "maxItems": 20, "items": {
+            "type": "object",
+            "required": ["name", "weights", "quantization", "memory_gb"],
+            "properties": {
+              "name": { "type": "string", "description": "As the server it was tested on names it." },
+              "weights": { "type": ["string", "null"], "description": "SHA-256: finds the same model under another name." },
+              "quantization": { "type": ["string", "null"] },
+              "memory_gb": { "type": ["number", "null"], "minimum": 0 }
+            }
+          } },
+          "actions": { "type": "object", "additionalProperties": {
+            "type": "object",
+            "required": ["model", "reasoning", "decision"],
+            "properties": {
+              "model": { "type": "integer", "minimum": 0, "description": "Its place in `models`, as `decision`'s." },
+              "reasoning": { "type": "string" },
+              "decision": { "type": ["integer", "null"], "minimum": 0 }
+            }
+          } },
+          "tuning": { "$ref": "#/components/schemas/BenchmarkTuning" },
+          "server": { "type": "string", "description": "The kind of server it was tested on, e.g. `Ollama`." },
+          "runs_on": { "type": "string", "enum": ["this_machine", "own_network", "online"] }
         }
       },
       "BenchmarkResponse": {
