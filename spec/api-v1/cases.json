@@ -1319,7 +1319,7 @@
         {"id": "hard-tavern", "role": "translation", "points": [{"kind": "format", "won": 2, "of": 2}, {"kind": "meaning", "won": 5, "of": 5}], "accepted": true, "requests": 1, "seconds": 0.5, "answer": "Réponse"},
         {"id": "hard-shop", "role": "translation", "points": [{"kind": "format", "won": 1, "of": 1}, {"kind": "meaning", "won": 9, "of": 9}], "accepted": true, "requests": 1, "seconds": 0.5, "answer": "Réponse"},
         {"id": "hard-camp", "role": "translation", "points": [{"kind": "format", "won": 1, "of": 1}, {"kind": "meaning", "won": 3, "of": 10}], "accepted": true, "requests": 1, "seconds": 0.5, "answer": "Réponse"} ] } },
-      "response": { "status": 200, "body": { "id": { "$is": "integer" }, "score": 90, "first_try": 78, "url": { "$is": "url" } } },
+      "response": { "status": 200, "body": { "id": { "$is": "integer" }, "score": 90, "first_try": 78, "text_kept": null, "url": { "$is": "url" } } },
       "why": "62 of the 69 points of the texts that make the score, 8 of them on an answer asked for twice: the site computes both figures itself. The everyday line that failed is counted apart"
     },
     {

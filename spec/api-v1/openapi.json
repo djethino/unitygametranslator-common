@@ -1204,6 +1204,7 @@
             }
           } },
           "accepted": { "type": "boolean" },
+          "loses_text": { "type": "boolean", "description": "`smart` only: whether this wrong answer loses or spoils text of the game, rather than only costing time. Absent on a wrong answer = it does." },
           "requests": { "type": "integer", "minimum": 0 },
           "seconds": { "type": "number", "minimum": 0 },
           "answer": { "type": "string", "maxLength": 20000 }
@@ -1211,11 +1212,12 @@
       },
       "BenchmarkResponse": {
         "type": "object",
-        "required": ["id", "score", "first_try", "url"],
+        "required": ["id", "score", "first_try", "text_kept", "url"],
         "properties": {
           "id": { "type": "integer" },
           "score": { "type": "integer", "minimum": 0, "description": "Out of 100, computed by the site: every point of the cases that count is worth the same." },
           "first_try": { "type": "integer", "minimum": 0, "description": "The same, with nothing for an answer that needed more than one request." },
+          "text_kept": { "type": ["integer", "null"], "minimum": 0, "description": "The share of `smart` questions, out of 100, whose answer loses no text of the game: the right ones and the ones that only cost time. Null for `translation`." },
           "url": { "type": "string", "description": "The page, on this test and these languages." }
         }
       },
