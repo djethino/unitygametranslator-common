@@ -247,7 +247,7 @@
         "tags": ["benchmark"],
         "operationId": "publishBenchmark",
         "summary": "Publish the result of one complete test of an AI model.",
-        "description": "Sent only after the person has read what is sent and agreed. One result per account, model(s), test, version, languages and hardware: publishing the same again replaces it (`replaced: true`). `cases` must be exactly those of the version in `benchmark-suites.json`: a stopped test, or a version this site does not know, is refused (422) with a sentence to show.",
+        "description": "Sent only after the person has read what is sent and agreed. Every run is kept, and the page averages those of one account before it averages accounts; the very same run sent twice is stored once. `cases` must be exactly those of the version in `benchmark-suites.json`: a stopped test, or a version this site does not know, is refused (422) with a sentence to show.",
         "security": [{ "bearer": [] }],
         "x-throttle": "10/min per token",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BenchmarkBody" } } } },
@@ -1195,7 +1195,14 @@
         "properties": {
           "id": { "type": "string", "maxLength": 60 },
           "role": { "type": "string", "enum": ["translation", "general", "decision"], "description": "Which of `models` answered." },
-          "passed": { "type": ["boolean", "null"], "description": "Absent for a case nobody judges." },
+          "points": { "type": "array", "description": "What was checked in the answer, by kind. Absent for a case nobody judges; `won` is 0 when `accepted` is false: a game shows nothing of that answer.", "items": {
+            "type": "object", "additionalProperties": false, "required": ["kind", "won", "of"],
+            "properties": {
+              "kind": { "type": "string", "maxLength": 40 },
+              "won": { "type": "integer", "minimum": 0 },
+              "of": { "type": "integer", "minimum": 1, "description": "Fewer than the version's own number when a right answer is not written for the target language." }
+            }
+          } },
           "accepted": { "type": "boolean" },
           "requests": { "type": "integer", "minimum": 0 },
           "seconds": { "type": "number", "minimum": 0 },
@@ -1204,11 +1211,11 @@
       },
       "BenchmarkResponse": {
         "type": "object",
-        "required": ["id", "replaced", "score", "url"],
+        "required": ["id", "score", "first_try", "url"],
         "properties": {
           "id": { "type": "integer" },
-          "replaced": { "type": "boolean", "description": "This account had already published the same test on the same hardware." },
-          "score": { "type": "integer", "minimum": 0, "description": "Out of 100, computed by the site from the cases that count." },
+          "score": { "type": "integer", "minimum": 0, "description": "Out of 100, computed by the site: every point of the cases that count is worth the same." },
+          "first_try": { "type": "integer", "minimum": 0, "description": "The same, with nothing for an answer that needed more than one request." },
           "url": { "type": "string", "description": "The page, on this test and these languages." }
         }
       },
