@@ -1283,7 +1283,7 @@
             }
           } },
           "accepted": { "type": "boolean" },
-          "loses_text": { "type": "boolean", "description": "`smart` only: whether this wrong answer loses or spoils text of the game, rather than only costing time. Absent on a wrong answer = it does." },
+          "lost": { "type": "integer", "minimum": 0, "description": "`smart` only: how many of the points not won lose or spoil text of the game, rather than only costing time. Absent = all of them." },
           "requests": { "type": "integer", "minimum": 0 },
           "seconds": { "type": "number", "minimum": 0 },
           "answer": { "type": "string", "maxLength": 20000 }
