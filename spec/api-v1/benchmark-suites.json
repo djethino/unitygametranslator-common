@@ -1,5 +1,5 @@
 {
-  "$comment": "The tests of AI models whose results are published (POST /benchmarks), one entry per version: the cases a complete result holds. The site refuses a result whose cases are not these, and computes everything it shows from their points; the Manager's BenchmarkChecks holds its suites to this file. A version is never edited once a Manager has shipped it: a test added, removed or judged differently is a new version, and the site is deployed with it BEFORE that Manager. `part`: `score` = its points make the score; `everyday` = a short line like most lines of a game, counted apart and shown beside the score; `option` = whether an option of the mod can be turned on; `read` = shown to a person, nobody judges it. `points` = how many facts are checked, by kind: a result may hold fewer, never more, when a right answer is not written for its languages. `optional` = left out for some languages. `actions` = what a setup chooses a model for, all of them in a result; `decisions` = those that may have a decision model beside it. In `smart` the kind of a point is the action it was won on. `tuning` = how a line is asked when nobody changed it.",
+  "$comment": "The tests of AI models whose results are published (POST /benchmarks), one entry per version: the cases a complete result holds. The site refuses a result whose cases are not these, and computes everything it shows from their points; the Manager's BenchmarkChecks holds its suites to this file. A version is never edited once a Manager has shipped it: a test added, removed or judged differently is a new version, and the site is deployed with it BEFORE that Manager. `part`: `score` = its points make the score; `everyday` = a short line like most lines of a game, counted apart and shown beside the score; `option` = whether an experimental feature of the mod works, never in the score: `feature` names it, and it works when every one of its cases is right. A feature added is a new version, so the results shown together were tried on the same ones; `read` = shown to a person, nobody judges it. `points` = how many facts are checked, by kind: a result may hold fewer, never more, when a right answer is not written for its languages. `optional` = left out for some languages. `actions` = what a setup chooses a model for, all of them in a result; `decisions` = those that may have a decision model beside it. In `smart` the kind of a point is the action it was won on. `tuning` = how a line is asked when nobody changed it.",
   "translation": {
     "actions": ["translation"],
     "decisions": [],
@@ -35,8 +35,8 @@
         {"id": "length", "part": "read"},
         {"id": "invented-game", "part": "read"},
         {"id": "invented-game-described", "part": "read"},
-        {"id": "refuse-language", "part": "option", "points": {"format": 1}},
-        {"id": "refuse-invented", "part": "option", "points": {"format": 1}},
+        {"id": "refuse-language", "part": "option", "feature": "strict_source", "points": {"format": 1}},
+        {"id": "refuse-invented", "part": "option", "feature": "strict_source", "points": {"format": 1}},
         {"id": "hard-quest", "part": "score", "points": {"format": 3, "meaning": 4}},
         {"id": "hard-item", "part": "score", "points": {"format": 3, "meaning": 5}},
         {"id": "hard-dialogue", "part": "score", "points": {"format": 3, "meaning": 3}},
