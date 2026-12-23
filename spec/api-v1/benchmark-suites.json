@@ -37,15 +37,15 @@
         {"id": "invented-game-described", "part": "read"},
         {"id": "refuse-language", "part": "option", "feature": "strict_source", "points": {"format": 1}},
         {"id": "refuse-invented", "part": "option", "feature": "strict_source", "points": {"format": 1}},
-        {"id": "hard-quest", "part": "score", "points": {"format": 3, "meaning": 4}},
-        {"id": "hard-item", "part": "score", "points": {"format": 3, "meaning": 5}},
-        {"id": "hard-dialogue", "part": "score", "points": {"format": 3, "meaning": 3}},
-        {"id": "hard-boss", "part": "score", "points": {"format": 4, "meaning": 4}},
-        {"id": "hard-letter", "part": "score", "points": {"format": 1, "meaning": 4}},
-        {"id": "hard-changes", "part": "score", "points": {"format": 1, "meaning": 6}},
-        {"id": "hard-tavern", "part": "score", "points": {"format": 2, "meaning": 5}},
-        {"id": "hard-shop", "part": "score", "points": {"format": 1, "meaning": 9}},
-        {"id": "hard-camp", "part": "score", "points": {"format": 1, "meaning": 10}}
+        {"id": "hard-quest", "part": "score", "points": {"format": 4, "meaning": 4}},
+        {"id": "hard-item", "part": "score", "points": {"format": 4, "meaning": 5}},
+        {"id": "hard-dialogue", "part": "score", "points": {"format": 4, "meaning": 3}},
+        {"id": "hard-boss", "part": "score", "points": {"format": 5, "meaning": 4}},
+        {"id": "hard-letter", "part": "score", "points": {"format": 2, "meaning": 4}},
+        {"id": "hard-changes", "part": "score", "points": {"format": 2, "meaning": 6}},
+        {"id": "hard-tavern", "part": "score", "points": {"format": 3, "meaning": 5}},
+        {"id": "hard-shop", "part": "score", "points": {"format": 2, "meaning": 9}},
+        {"id": "hard-camp", "part": "score", "points": {"format": 2, "meaning": 10}}
       ]
     }
   },
