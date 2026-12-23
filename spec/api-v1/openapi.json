@@ -247,7 +247,7 @@
         "tags": ["benchmark"],
         "operationId": "benchmarksOfModel",
         "summary": "The published results of one AI model, best first (50 at most).",
-        "description": "One entry per setup the model was tested in: its reasoning level, and the decision model beside it. `weights` finds a model under any name; `name` is for a server that does not say the weights. A model nobody tested gives an empty list.",
+        "description": "One entry per setup in which the model answers some action, other than as a decision model: the whole setup is given, with the score of each action. `weights` finds a model under any name; `name` is for a server that does not say the weights. A model nobody tested gives an empty list.",
         "security": [],
         "x-throttle": "60/min per IP",
         "parameters": [
@@ -1171,13 +1171,15 @@
       "BenchmarkBody": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["test", "suite_version", "source_language", "target_language", "models", "server", "runs_on", "manager_version", "cases"],
+        "required": ["test", "suite_version", "source_language", "target_language", "models", "actions", "tuning", "server", "runs_on", "manager_version", "cases"],
         "properties": {
           "test": { "type": "string", "enum": ["translation", "smart"], "description": "`translation`: a line as the mod asks it while a game runs. `smart`: the questions of a Smart pass." },
           "suite_version": { "type": "integer", "minimum": 1 },
           "source_language": { "$ref": "#/components/schemas/LanguageName" },
           "target_language": { "$ref": "#/components/schemas/LanguageName" },
-          "models": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/components/schemas/BenchmarkModel" }, "description": "Two for a Smart pair: the pair is what was tested, and it is one result." },
+          "models": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/components/schemas/BenchmarkModel" }, "description": "Each model once, whatever it does in the setup: the setup is what was tested, and it is one result." },
+          "actions": { "$ref": "#/components/schemas/BenchmarkActions" },
+          "tuning": { "$ref": "#/components/schemas/BenchmarkTuning" },
           "server": { "type": "string", "maxLength": 60, "description": "The program that ran the model, never its address." },
           "server_version": { "type": ["string", "null"], "maxLength": 40 },
           "runs_on": { "type": "string", "enum": ["this_machine", "own_network", "online"], "description": "The hardware fields are sent for `this_machine` only." },
@@ -1193,27 +1195,53 @@
       "BenchmarkModel": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["role", "name", "reasoning"],
+        "required": ["name"],
         "properties": {
-          "role": { "type": "string", "enum": ["translation", "general", "decision"] },
           "name": { "type": "string", "minLength": 1, "maxLength": 160 },
           "weights": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the weights: two names of one model are one model. Absent when the server does not say it." },
           "family": { "type": ["string", "null"], "maxLength": 60 },
           "parameters": { "type": ["string", "null"], "maxLength": 40 },
           "quantization": { "type": ["string", "null"], "maxLength": 40 },
-          "reasoning": { "type": "string", "maxLength": 20, "description": "The level asked for; `none` when off." },
           "memory_gb": { "type": ["number", "null"], "minimum": 0, "description": "What it takes once loaded." },
           "on_card_share": { "type": ["number", "null"], "minimum": 0, "description": "The part of it on the graphics card, 0 to 1." },
           "context": { "type": ["integer", "null"], "minimum": 1 }
         }
       },
+      "BenchmarkActions": {
+        "type": "object",
+        "additionalProperties": { "$ref": "#/components/schemas/BenchmarkAction" },
+        "description": "What each action of the test was asked of, by its id: every action of the test in `benchmark-suites.json` (`translation` has one, of the same name)."
+      },
+      "BenchmarkAction": {
+        "type": "object",
+        "required": ["model", "reasoning"],
+        "properties": {
+          "model": { "type": "integer", "minimum": 0, "description": "Its place in `models`." },
+          "reasoning": { "type": "string", "maxLength": 20, "description": "The level chosen: `none` when off, `recommended` for the one UGT Manager gives this action by itself." },
+          "decision": { "type": ["integer", "null"], "minimum": 0, "description": "The place in `models` of the decision model its closed questions go to. Absent or null: `model` answers them all." }
+        }
+      },
+      "BenchmarkTuning": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["temperature", "repair_temperature", "attempts"],
+        "description": "How a line was asked. The values of nobody's choice are in `benchmark-suites.json`.",
+        "properties": {
+          "temperature": { "type": "number", "minimum": 0 },
+          "repair_temperature": { "type": "number", "minimum": 0 },
+          "seed": { "type": ["integer", "null"], "description": "Absent or null: none sent." },
+          "repair_seed": { "type": ["integer", "null"] },
+          "attempts": { "type": "integer", "minimum": 1, "description": "The most requests a line may cost." },
+          "decision_threshold": { "type": ["number", "null"], "minimum": 0, "description": "How sure the decision model of `routing` must be to set a place aside. Absent when `routing` has none." }
+        }
+      },
       "BenchmarkCase": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "role", "accepted", "requests", "seconds", "answer"],
+        "required": ["id", "model", "accepted", "requests", "seconds", "answer"],
         "properties": {
           "id": { "type": "string", "maxLength": 60 },
-          "role": { "type": "string", "enum": ["translation", "general", "decision"], "description": "Which of `models` answered." },
+          "model": { "type": "integer", "minimum": 0, "description": "The place in `models` of the one that answered." },
           "points": { "type": "array", "description": "What was checked in the answer, by kind. Absent for a case nobody judges; `won` is 0 when `accepted` is false: a game shows nothing of that answer.", "items": {
             "type": "object", "additionalProperties": false, "required": ["kind", "won", "of"],
             "properties": {
@@ -1235,18 +1263,29 @@
         "properties": {
           "results": { "type": "array", "maxItems": 50, "items": {
             "type": "object",
-            "required": ["models", "score", "first_try", "text_kept", "tests"],
+            "required": ["models", "actions", "tuning", "memory_gb", "score", "first_try", "text_kept", "tests"],
             "properties": {
-              "models": { "type": "array", "minItems": 1, "maxItems": 2, "items": {
+              "models": { "type": "array", "minItems": 1, "maxItems": 20, "items": {
                 "type": "object",
-                "required": ["role", "name", "weights", "reasoning"],
+                "required": ["name", "weights", "quantization"],
                 "properties": {
-                  "role": { "type": "string", "enum": ["translation", "general", "decision"] },
                   "name": { "type": "string" },
                   "weights": { "type": ["string", "null"] },
-                  "reasoning": { "type": "string", "description": "The level asked for, as it was published." }
+                  "quantization": { "type": ["string", "null"] }
                 }
               } },
+              "actions": { "type": "object", "additionalProperties": {
+                "type": "object",
+                "required": ["model", "reasoning", "decision", "score"],
+                "properties": {
+                  "model": { "type": "integer", "minimum": 0, "description": "Its place in `models`, as `decision`'s." },
+                  "reasoning": { "type": "string", "description": "The level asked for, as it was published." },
+                  "decision": { "type": ["integer", "null"], "minimum": 0 },
+                  "score": { "type": "integer", "minimum": 0, "description": "What it won of this action's points, out of 100." }
+                }
+              } },
+              "tuning": { "$ref": "#/components/schemas/BenchmarkTuning" },
+              "memory_gb": { "type": ["number", "null"], "minimum": 0, "description": "What the largest of its models takes: they are loaded one at a time. Null when it is not known." },
               "score": { "type": "integer", "minimum": 0, "description": "Out of 100, averaged as on the page." },
               "first_try": { "type": "integer", "minimum": 0 },
               "text_kept": { "type": ["integer", "null"], "minimum": 0 },

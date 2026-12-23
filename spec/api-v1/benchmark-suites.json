@@ -1,7 +1,9 @@
 {
-  "$comment": "The tests of AI models whose results are published (POST /benchmarks), one entry per version: the cases a complete result holds. The site refuses a result whose cases are not these, and computes everything it shows from their points; the Manager's BenchmarkChecks holds its suites to this file. A version is never edited once a Manager has shipped it: a test added, removed or judged differently is a new version, and the site is deployed with it BEFORE that Manager. `part`: `score` = its points make the score; `everyday` = a short line like most lines of a game, counted apart and shown beside the score; `option` = whether an option of the mod can be turned on; `read` = shown to a person, nobody judges it. `points` = how many facts are checked, by kind: a result may hold fewer, never more, when a right answer is not written for its languages. `optional` = left out for some languages. `roles` = what the models of a result may be, all of one list.",
+  "$comment": "The tests of AI models whose results are published (POST /benchmarks), one entry per version: the cases a complete result holds. The site refuses a result whose cases are not these, and computes everything it shows from their points; the Manager's BenchmarkChecks holds its suites to this file. A version is never edited once a Manager has shipped it: a test added, removed or judged differently is a new version, and the site is deployed with it BEFORE that Manager. `part`: `score` = its points make the score; `everyday` = a short line like most lines of a game, counted apart and shown beside the score; `option` = whether an option of the mod can be turned on; `read` = shown to a person, nobody judges it. `points` = how many facts are checked, by kind: a result may hold fewer, never more, when a right answer is not written for its languages. `optional` = left out for some languages. `actions` = what a setup chooses a model for, all of them in a result; `decisions` = those that may have a decision model beside it. In `smart` the kind of a point is the action it was won on. `tuning` = how a line is asked when nobody changed it.",
   "translation": {
-    "roles": [["translation"]],
+    "actions": ["translation"],
+    "decisions": [],
+    "tuning": {"temperature": 0, "repair_temperature": 0.3, "attempts": 3},
     "versions": {
       "1": [
         {"id": "plain-line", "part": "everyday", "points": {"format": 1}},
@@ -48,7 +50,9 @@
     }
   },
   "smart": {
-    "roles": [["general"], ["general", "decision"]],
+    "actions": ["hypotheses", "routing", "selection", "shaping", "holes", "translation", "glossary"],
+    "decisions": ["hypotheses", "routing", "shaping", "glossary"],
+    "tuning": {"temperature": 0, "repair_temperature": 0.3, "attempts": 3, "decision_threshold": 0.5},
     "versions": {
       "1": [
         {"id": "routing-sentences", "part": "score", "points": {"routing": 1}},
