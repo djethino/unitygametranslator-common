@@ -57,7 +57,8 @@
         "chosen": { "description": "The person clicked `Use` on a result. The client reads its setup (`GET /benchmarks/{id}`) and fills its screen in, applying nothing.", "data": { "$ref": "#/components/schemas/Chosen" }, "closes": true },
         "expired": { "description": "The hour ran out, from the relay's own timer.", "data": { "$ref": "#/components/schemas/ErrorData" }, "closes": true },
         "error": { "description": "The relay could not subscribe.", "data": { "$ref": "#/components/schemas/ErrorData" }, "closes": true }
-      }
+      },
+      "reader": { "chosen": "benchmark_chosen" }
     },
     "sync": {
       "path": "GET /sync/stream?uuid={uuid}&hash={file_hash}&lineage=0",

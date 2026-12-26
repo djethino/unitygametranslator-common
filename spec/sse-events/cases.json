@@ -236,6 +236,14 @@
       "why": "shown, never acted on: the stream ended and the connection loop decides what that means"
     },
     {
+      "id": "sse-events/read/setup-chosen",
+      "kind": "read",
+      "reader": "benchmark_chosen",
+      "payload": { "result": 42 },
+      "expects": { "Result": 42 },
+      "why": "the number of the result: its setup is then read with GET /benchmarks/{id}"
+    },
+    {
       "id": "sse-events/read/translation-updated",
       "kind": "read",
       "reader": "translation_updated",

@@ -1392,6 +1392,7 @@
       "setup": "lineage",
       "request": { "method": "POST", "path": "/benchmarks/choices", "body": { "test": "smart", "game_name": "Sample Game", "source_language": "English", "target_language": "French", "graphics_memory_gb": 12 } },
       "response": { "status": 200, "body": { "choice": { "$is": "session_key" }, "url": { "$is": "url" }, "expires_in": 3600 } },
+      "read": { "reader": "benchmark_choice", "expects": { "Success": true, "Choice": { "$is": "string" }, "Url": { "$is": "string" } } },
       "why": "Reading results needs no account, so taking one does not either; the answer comes on the stream of `choice`"
     },
     {

@@ -1,0 +1,17 @@
+{
+  "$comment": "Compare models: the published test results opened on UGT Website, and the setup chosen there put into the fields of the screen. A part held by two screens — Mod Options and the wizard, under the model — instantiated by CompareModels into the host each leaves for it (CompareHost). The document says the shape: the button, the one line that says what is waited for or what came back, and the row of a model the AI server does not have. Whether the button is offered, what the line says, whether a model is missing and what the row's button does (copy the command, or open the model's page) are decided in code. Nothing here writes a setting: the screen's own Apply does.",
+  "name": "CompareModels",
+  "part": true,
+  "templates": [
+    { "kind": "stack", "name": "Compare", "spacing": 3, "children": [
+      { "kind": "row", "name": "CompareRow", "spacing": 5, "minHeight": "InputHeight", "children": [
+        { "kind": "button", "name": "CompareBtn", "text": "Compare models", "minWidth": 130, "act": "compare" }
+      ] },
+      { "kind": "label", "name": "CompareStatus", "text": { "bind": "compareStatus" }, "policy": "Excluded", "role": "Small", "align": "TopLeft", "fill": "Stretch", "autoHeight": true, "visible": false },
+      { "kind": "row", "name": "MissingRow", "spacing": 5, "minHeight": "InputHeight", "visible": false, "children": [
+        { "kind": "label", "name": "MissingModel", "text": { "bind": "missingModel" }, "policy": "Excluded", "fill": "Stretch" },
+        { "kind": "button", "name": "MissingBtn", "text": "Copy", "minWidth": 90, "act": "getMissing" }
+      ] }
+    ] }
+  ]
+}

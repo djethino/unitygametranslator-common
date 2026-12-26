@@ -272,6 +272,7 @@
                   "help": "Load the list of available models from your AI server." }
               ] },
               { "kind": "label", "name": "ModelHint", "text": "Select a model from your server", "role": "Hint" },
+              { "kind": "stack", "name": "CompareHost" },
               { "kind": "spacer", "name": "LLMGap1", "height": 5 },
               { "kind": "label", "name": "ContextLabel", "text": "Game Context (optional):", "role": "Info", "minHeight": "RowHeightSmall" },
               { "kind": "field", "name": "ContextInput", "placeholder": "e.g., RPG game with medieval setting", "input": "Multiline",

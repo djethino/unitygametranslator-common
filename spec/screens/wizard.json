@@ -150,7 +150,8 @@
                   "help": "AI model used for translation. Use Refresh to load the models available on the server." },
                 { "kind": "button", "name": "RefreshBtn", "text": "Refresh", "minWidth": 70, "act": "refreshModels",
                   "help": "Query the server for its list of available models and fill the dropdown above." }
-              ] }
+              ] },
+              { "kind": "stack", "name": "CompareHost" }
             ] },
             { "kind": "section", "name": "ContextSection", "children": [
               { "kind": "label", "name": "ContextLabel", "text": "Game Context (optional):", "role": "Small", "tone": "Secondary", "minHeight": "RowHeightSmall" },
