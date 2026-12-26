@@ -258,6 +258,7 @@ namespace UnityGameTranslator.Common.Checks
             Section("Text systems a game shows", TextSystemsChecks.Run);
 
             Section("Freeing or keeping a model on a local server", ModelMemoryChecks.Run);
+            Section("The models of a chosen setup", SetupModelsChecks.Run);
         }
 
         /// <summary>
